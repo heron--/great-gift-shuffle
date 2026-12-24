@@ -96,6 +96,15 @@ export function boot() {
   };
 }
 
+export async function copy(text: string, done: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done);
+  } catch {
+    prompt("Copy this", text);
+  }
+}
+
 export async function share() {
   const url = `${location.origin}/#${encode(snapshot!.state)}`;
   if (navigator.share) {
@@ -105,12 +114,7 @@ export async function share() {
       if (error instanceof DOMException && error.name === "AbortError") return;
     }
   }
-  try {
-    await navigator.clipboard.writeText(url);
-    toast("Link copied");
-  } catch {
-    prompt("Copy this link", url);
-  }
+  await copy(url, "Link copied");
 }
 
 function subscribe(listener: () => void) {

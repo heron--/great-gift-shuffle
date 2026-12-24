@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { State } from "@/lib/state";
-import { update } from "@/lib/store";
+import { copy, update } from "@/lib/store";
 import { Avatar, BigName, Confetti, scatter, Sheet, vars } from "./bits";
 
 /** A snow globe full of everyone, shown while the names are mixed. */
@@ -105,6 +105,7 @@ export function Turn({ state, draw }: { state: State; draw: number[] }) {
 export function Everyone({ state, draw, onShuffle }: { state: State; draw: number[]; onShuffle(): void }) {
   const [asking, setAsking] = useState(false);
   const { people } = state;
+  const asText = people.map((person, i) => `${person.name} → ${people[draw[i]].name}`).join("\n");
   return (
     <>
       <h1 className="title">Everyone’s matched!</h1>
@@ -121,7 +122,10 @@ export function Everyone({ state, draw, onShuffle }: { state: State; draw: numbe
       </main>
       <footer>
         <button className="button primary" onClick={() => update({ step: 0 })}>Replay the reveal</button>
-        <button className="button plain" onClick={() => setAsking(true)}>Shuffle again</button>
+        <div className="button-row">
+          <button className="button plain" onClick={() => copy(asText, "Matches copied")}>Copy as text</button>
+          <button className="button plain" onClick={() => setAsking(true)}>Shuffle again</button>
+        </div>
       </footer>
       {asking && (
         <Sheet title="Shuffle again?" confirm="Shuffle again" onConfirm={onShuffle} onClose={() => setAsking(false)}>
